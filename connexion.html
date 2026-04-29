@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoRent — Connexion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="connexion/cnx.css">
+</head>
+<body>
+
+<div class="bg-shapes">
+  <div class="shape shape1"></div>
+  <div class="shape shape2"></div>
+  <div class="shape shape3"></div>
+</div>
+
+<div class="auth-container">
+  <div class="brand">
+    <div class="brand-logo">Auto<span>Rent</span></div>
+    <div class="brand-tagline">Location de voitures premium</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Se connecter</button>
+      <button class="tab-btn" onclick="switchTab('register')">S'inscrire</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="form-panel active" id="panel-login">
+      <div class="field">
+        <label>Nom d'utilisateur ou Email</label>
+        <input type="text" id="login-username" placeholder="Votre identifiant">
+      </div>
+      <div class="field">
+        <label>Mot de passe</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn-submit" onclick="doLogin()">Se connecter</button>
+      <div class="msg" id="login-msg"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form-panel" id="panel-register">
+      <div class="field">
+        <label>Nom complet</label>
+        <input type="text" id="reg-fullname" placeholder="Prénom et Nom">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Nom d'utilisateur</label>
+          <input type="text" id="reg-username" placeholder="username">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="email@exemple.com">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Mot de passe</label>
+          <input type="password" id="reg-password" placeholder="••••••••">
+        </div>
+        <div class="field">
+          <label>Confirmer</label>
+          <input type="password" id="reg-confirm" placeholder="••••••••">
+        </div>
+      </div>
+      <button class="btn-submit" onclick="doRegister()">Créer mon compte</button>
+      <div class="msg" id="register-msg"></div>
+    </div>
+  </div>
+</div>
+
+<script src="connexion/cnx.js"></script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoRent — Dashboard</title>
+<link rel="stylesheet" href="index/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-brand">Auto<span>Rent</span></div>
+
+  <div class="nav-center">
+    <button class="nav-btn nav-btn-ghost support-badge" onclick="alert('Support bientôt disponible. votre meilleur eleve zerrouk bilale')">
+      <span class="support-dot"></span>
+      <span id="support-label">Support</span>
+    </button>
+  </div>
+
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <span class="user-name" id="user-name">Chargement...</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='logout.php'">Déconnexion</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1 class="hero-title">Trouvez votre <span>voiture idéale</span></h1>
+  <p class="hero-sub">Parcourez notre flotte premium et réservez en quelques clics.</p>
+</section>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num" id="stat-total">—</div>
+    <div class="stat-label">Véhicules au total</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="stat-dispo">—</div>
+    <div class="stat-label">Disponibles</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="stat-loue">—</div>
+    <div class="stat-label">Actuellement loués</div>
+  </div>
+</div>
+
+<div class="section-header">
+  <h2 class="section-title">Notre <span>flotte</span></h2>
+</div>
+
+<!-- CARS GRID -->
+<div class="cars-grid" id="cars-grid">
+  <div class="loading"><div class="spinner"></div><p style="color:var(--gray);">Chargement...</p></div>
+</div>
+
+<!-- MY RESERVATIONS SECTION -->
+<div style="padding:0 5% 60px;">
+  <div class="section-header" style="padding:0;margin-bottom:24px;">
+    <h2 class="section-title">Mes <span>réservations</span></h2>
+  </div>
+  <div id="my-reservations-wrap">
+    <div class="loading"><div class="spinner"></div><p style="color:var(--gray);">Chargement...</p></div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="detail-modal" onclick="closeDetailModal(event)">
+  <div class="modal" id="modal-content">
+    <img id="m-img" class="modal-img" src="" alt="">
+    <div class="modal-body">
+      <div class="modal-top">
+        <div>
+          <div class="modal-brand" id="m-brand"></div>
+          <div class="modal-title" id="m-model"></div>
+          <div class="modal-year" id="m-year"></div>
+        </div>
+        <div class="modal-price-big">
+          <div class="modal-price-val" id="m-price"></div>
+          <div class="modal-price-unit">€ / jour</div>
+          <div id="m-avail" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+        </div>
+      </div>
+
+      <p class="modal-desc" id="m-desc"></p>
+
+      <!-- PRICE SIMULATOR -->
+      <div class="simulator">
+        <div class="sim-title">🧮 Simulateur de prix</div>
+        <div class="sim-row">
+          <div class="sim-field">
+            <label>Nombre de jours</label>
+            <input type="number" id="sim-days" min="1" placeholder="Ex: 5" oninput="simulatePrix()">
+          </div>
+        </div>
+        <div class="sim-result" id="sim-result">
+          <div class="sim-result-label">Estimation totale</div>
+          <div class="sim-result-val" id="sim-val"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-back" onclick="closeDetailModal()">← Retour</button>
+        <button class="btn-rent" id="btn-rent" onclick="goToReservation()">Réserver ce véhicule</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CAR MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="closeAddModal(event)">
+  <div class="add-modal">
+    <div class="modal-header">
+      <h2>Ajouter une voiture</h2>
+      <button class="close-btn" onclick="closeAddModal()">✕</button>
+    </div>
+
+    <div class="add-row">
+      <div class="add-field">
+        <label>Marque</label>
+        <input type="text" id="add-brand" placeholder="Ex: BMW">
+      </div>
+      <div class="add-field">
+        <label>Modèle</label>
+        <input type="text" id="add-model" placeholder="Ex: Série 3">
+      </div>
+    </div>
+
+    <div class="add-row">
+      <div class="add-field">
+        <label>Année</label>
+        <input type="number" id="add-year" placeholder="Ex: 2023">
+      </div>
+      <div class="add-field">
+        <label>Prix / Jour (€)</label>
+        <input type="number" id="add-price" placeholder="Ex: 80">
+      </div>
+    </div>
+
+    <div class="add-field">
+      <label>Description</label>
+      <textarea id="add-desc" placeholder="Décrivez le véhicule..."></textarea>
+    </div>
+
+    <div class="add-field">
+      <label>Disponibilité</label>
+      <select id="add-avail">
+        <option value="1">Disponible</option>
+        <option value="0">Loué</option>
+      </select>
+    </div>
+
+    <div class="add-field">
+      <label>Image</label>
+      <label class="file-label" for="file-input">
+        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+        </svg>
+        <span>Cliquez ou glissez une image ici</span>
+        <span id="file-name" style="color:var(--accent)"></span>
+      </label>
+      <input type="file" id="file-input" accept="image/*" onchange="updateFileName()">
+    </div>
+
+    <div class="add-field">
+      <label>Ou URL d'image</label>
+      <input type="text" id="add-img-url" placeholder="https://...">
+    </div>
+
+    <button class="btn-rent" onclick="submitCar()" style="width:100%">Ajouter la voiture</button>
+    <div id="add-msg"></div>
+  </div>
+</div>
+
+<script>
+// ─── User ──────────────────────────────────────────────
+// Guard: redirect admins to their panel
+if (sessionStorage.getItem('is_admin') === 'true') { window.location.href = 'admin.html'; }
+const fullname = sessionStorage.getItem('fullname') || 'Utilisateur';
+document.getElementById('user-name').textContent = fullname;
+document.getElementById('user-avatar').textContent = fullname.charAt(0).toUpperCase();
+
+// ─── Load Cars ──────────────────────────────────────────
+let currentCar = null;
+
+async function loadCars(){
+  try{
+    const res = await fetch('get_cars.php');
+    const cars = await res.json();
+    renderCars(cars);
+  } catch(e){
+    document.getElementById('cars-grid').innerHTML = '<div class="empty-state"><p>Erreur de chargement des voitures.</p></div>';
+  }
+}
+
+function renderCars(cars){
+  const grid = document.getElementById('cars-grid');
+  if(!cars.length){
+    grid.innerHTML = `<div class="empty-state">
+      <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
+      </svg>
+      <p style="font-size:18px;font-weight:600;margin-bottom:8px;">Aucune voiture disponible</p>
+      <p>Ajoutez votre première voiture avec le bouton ci-dessus.</p>
+    </div>`;
+    updateStats([]);
+    return;
+  }
+
+  updateStats(cars);
+
+  grid.innerHTML = cars.map(car => `
+    <div class="car-card" onclick="openDetail(${JSON.stringify(car).replace(/"/g,'&quot;')})">
+      <div class="car-img-wrap">
+        <img src="${car.image_path || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600'}" alt="${car.brand} ${car.model}" loading="lazy">
+        <div class="car-img-overlay"></div>
+        <span class="availability-badge ${car.available==1 ? 'badge-dispo' : 'badge-loue'}">
+          ${car.available==1 ? '✓ Disponible' : '✗ Loué'}
+        </span>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">${car.brand} · ${car.year}</div>
+        <div class="car-model">${car.model}</div>
+        <div class="car-footer">
+          <div class="car-price">${parseFloat(car.price_per_day).toFixed(0)}<span>€/j</span></div>
+          <div class="card-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateStats(cars){
+  document.getElementById('stat-total').textContent = cars.length;
+  document.getElementById('stat-dispo').textContent = cars.filter(c=>c.available==1).length;
+  document.getElementById('stat-loue').textContent = cars.filter(c=>c.available==0).length;
+}
+
+// ─── Detail Modal ──────────────────────────────────────
+function openDetail(car){
+  currentCar = car;
+  document.getElementById('m-img').src = car.image_path || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800';
+  document.getElementById('m-brand').textContent = car.brand;
+  document.getElementById('m-model').textContent = car.model;
+  document.getElementById('m-year').textContent = 'Année ' + car.year;
+  document.getElementById('m-price').textContent = parseFloat(car.price_per_day).toFixed(0);
+  document.getElementById('m-desc').textContent = car.description || 'Aucune description disponible.';
+  const avail = document.getElementById('m-avail');
+  if(car.available==1){avail.style.color='#86efac';avail.textContent='✓ Disponible à la location';}
+  else{avail.style.color='#fca5a5';avail.textContent='✗ Actuellement loué';}
+  document.getElementById('btn-rent').disabled = car.available!=1;
+  document.getElementById('btn-rent').style.opacity = car.available==1 ? '1' : '0.5';
+  document.getElementById('sim-days').value = '';
+  document.getElementById('sim-result').classList.remove('show');
+  document.getElementById('detail-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeDetailModal(e){
+  if(e && e.target !== document.getElementById('detail-modal')) return;
+  document.getElementById('detail-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function simulatePrix(){
+  const days = parseInt(document.getElementById('sim-days').value);
+  if(!currentCar || !days || days<1){document.getElementById('sim-result').classList.remove('show');return;}
+  const total = (parseFloat(currentCar.price_per_day) * days).toFixed(2);
+  document.getElementById('sim-val').textContent = total + ' €';
+  document.getElementById('sim-result').classList.add('show');
+}
+
+// ─── Add Car Modal ─────────────────────────────────────
+function openAddModal(){
+  document.getElementById('add-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeAddModal(e){
+  if(e && e.target !== document.getElementById('add-modal')) return;
+  document.getElementById('add-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function updateFileName(){
+  const file = document.getElementById('file-input').files[0];
+  document.getElementById('file-name').textContent = file ? file.name : '';
+}
+
+async function submitCar(){
+  const brand  = document.getElementById('add-brand').value.trim();
+  const model  = document.getElementById('add-model').value.trim();
+  const year   = document.getElementById('add-year').value.trim();
+  const price  = document.getElementById('add-price').value.trim();
+  const desc   = document.getElementById('add-desc').value.trim();
+  const avail  = document.getElementById('add-avail').value;
+  const imgUrl = document.getElementById('add-img-url').value.trim();
+  const fileIn = document.getElementById('file-input').files[0];
+  const msgEl  = document.getElementById('add-msg');
+
+  if(!brand||!model||!year||!price){
+    msgEl.className='add-msg error';msgEl.textContent='Marque, modèle, année et prix sont requis.';return;
+  }
+
+  const fd = new FormData();
+  fd.append('brand',brand);fd.append('model',model);
+  fd.append('year',year);fd.append('price',price);
+  fd.append('description',desc);fd.append('available',avail);
+  if(fileIn) fd.append('image',fileIn);
+  else fd.append('image_url',imgUrl);
+
+  const res = await fetch('add_car.php',{method:'POST',body:fd});
+  const data = await res.json();
+
+  if(data.success){
+    msgEl.className='add-msg success';msgEl.textContent=data.success;
+    loadCars();
+    setTimeout(()=>{closeAddModal();msgEl.textContent='';},1500);
+  } else {
+    msgEl.className='add-msg error';msgEl.textContent=data.error;
+  }
+}
+
+// ─── Go to reservation page ─────────────────────────────
+function goToReservation(){
+  if(!currentCar) return;
+  sessionStorage.setItem('reserve_car', JSON.stringify(currentCar));
+  window.location.href = 'reservation.html';
+}
+
+// ─── My Reservations ────────────────────────────────────
+async function loadMyReservations(){
+  const wrap = document.getElementById('my-reservations-wrap');
+  try{
+    const res  = await fetch('my_reservations.php');
+    const list = await res.json();
+
+    if(!list.length){
+      wrap.innerHTML = `<div class="no-res"><p>🚗</p><p style="font-size:16px;font-weight:600;margin-bottom:6px;">Aucune réservation pour le moment</p><p style="font-size:14px;">Réservez votre première voiture ci-dessus !</p></div>`;
+      return;
+    }
+
+    const statusClass = {pending:'res-pending',confirmed:'res-confirmed',cancelled:'res-cancelled'};
+    const statusLabel = {pending:'En attente',confirmed:'Confirmée',cancelled:'Annulée'};
+
+    wrap.innerHTML = `<div class="res-table-wrap">
+      <table>
+        <thead><tr><th>Voiture</th><th>Marque & Modèle</th><th>Dates</th><th>Durée</th><th>Total</th><th>Lieu</th><th>Statut</th></tr></thead>
+        <tbody>
+          ${list.map(r=>`
+            <tr>
+              <td><img class="res-thumb" src="${r.image_path||'https://via.placeholder.com/50x36'}" alt=""></td>
+              <td><strong>${r.brand} ${r.model}</strong><br><span style="font-size:12px;color:var(--gray)">${r.price_per_day}€/j</span></td>
+              <td style="font-size:13px">${new Date(r.pickup_date).toLocaleDateString('fr-FR')} → ${new Date(r.return_date).toLocaleDateString('fr-FR')}</td>
+              <td>${r.days} jour${r.days>1?'s':''}</td>
+              <td><strong>${parseFloat(r.total_price).toFixed(0)}€</strong></td>
+              <td style="font-size:13px;color:var(--gray);max-width:140px">${r.pickup_location}</td>
+              <td><span class="res-badge ${statusClass[r.status]||''}">${statusLabel[r.status]||r.status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e){
+    wrap.innerHTML = '<div class="no-res"><p>Erreur de chargement des réservations.</p></div>';
+  }
+}
+
+// Init
+loadCars();
+loadMyReservations();
+</script>
+</body>
+</html>

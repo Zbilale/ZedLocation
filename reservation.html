@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoRent — Réservation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reservation/reserv.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">Auto<span>Rent</span></div>
+  <button class="nav-back" onclick="window.location.href='index.html'">← Retour aux voitures</button>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- FORM -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <h2>Formulaire de réservation</h2>
+      <p>Remplissez les informations ci-dessous pour finaliser votre réservation.</p>
+    </div>
+    <div class="form-body">
+
+      <div class="section-label">📅 Dates de location</div>
+      <div class="row2">
+        <div class="field">
+          <label>Date de départ *</label>
+          <input type="date" id="pickup-date" onchange="updateSummary()">
+        </div>
+        <div class="field">
+          <label>Date de retour *</label>
+          <input type="date" id="return-date" onchange="updateSummary()">
+        </div>
+      </div>
+
+      <div class="section-label">📍 Lieu de prise en charge</div>
+      <div class="field">
+        <label>Choisissez un point de retrait *</label>
+        <div class="locations-grid">
+          <div class="location-chip" onclick="selectLocation(this, 'Agence Centrale — Alger')">🏢 Agence Centrale — Alger</div>
+          <div class="location-chip" onclick="selectLocation(this, 'Aéroport Houari Boumediene')">✈️ Aéroport Houari Boumediene</div>
+          <div class="location-chip" onclick="selectLocation(this, 'Agence Oran')">🏙️ Agence Oran</div>
+          <div class="location-chip" onclick="selectLocation(this, 'Agence Constantine')">🏙️ Agence Constantine</div>
+        </div>
+        <input type="text" id="pickup-location" placeholder="Ou saisissez une adresse personnalisée..." oninput="updateSummary()">
+      </div>
+
+      <div class="section-label">👤 Informations conducteur</div>
+      <div class="row2">
+        <div class="field">
+          <label>Nom complet *</label>
+          <input type="text" id="driver-name" placeholder="Votre nom complet">
+        </div>
+        <div class="field">
+          <label>Téléphone *</label>
+          <input type="tel" id="driver-phone" placeholder="+213 ...">
+        </div>
+      </div>
+      <div class="field">
+        <label>Numéro de permis *</label>
+        <input type="text" id="driver-license" placeholder="Ex: 12345678">
+      </div>
+
+      <div class="section-label">💬 Remarques</div>
+      <div class="field">
+        <label>Notes ou demandes spéciales</label>
+        <textarea id="notes" placeholder="Siège bébé, GPS, autre demande..."></textarea>
+      </div>
+
+      <button class="btn-submit" onclick="submitReservation()" id="submit-btn">
+        ✅ Confirmer la réservation
+      </button>
+      <div class="form-msg" id="form-msg"></div>
+
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-card">
+    <img id="sum-img" class="summary-img" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" alt="">
+    <div class="summary-body">
+      <span class="summary-badge badge-green" id="sum-avail">✓ Disponible</span>
+      <div class="summary-brand" id="sum-brand">—</div>
+      <div class="summary-name" id="sum-model">—</div>
+      <div class="summary-year" id="sum-year">—</div>
+
+      <div class="summary-row">
+        <span class="summary-row-label">Prix / jour</span>
+        <span class="summary-row-val" id="sum-price">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Départ</span>
+        <span class="summary-row-val" id="sum-pickup">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Retour</span>
+        <span class="summary-row-val" id="sum-return">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Durée</span>
+        <span class="summary-row-val" id="sum-days">—</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-row-label">Lieu de retrait</span>
+        <span class="summary-row-val" id="sum-location" style="font-size:13px;text-align:right;max-width:180px;">—</span>
+      </div>
+
+      <div class="price-total">
+        <div class="price-total-label">Estimation totale</div>
+        <div class="price-total-val" id="sum-total">0 €</div>
+        <div class="price-total-days" id="sum-total-sub">Sélectionnez des dates</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Réservation confirmée !</h2>
+    <p>Votre demande a bien été enregistrée. Vous recevrez une confirmation de notre équipe.</p>
+    <div class="success-detail">
+      <div class="success-detail-row"><span>Voiture</span><span id="sc-car">—</span></div>
+      <div class="success-detail-row"><span>Durée</span><span id="sc-days">—</span></div>
+      <div class="success-detail-row"><span>Total</span><span id="sc-total">—</span></div>
+      <div class="success-detail-row"><span>Statut</span><span>⏳ En attente</span></div>
+    </div>
+    <button class="btn-home" onclick="window.location.href='index.html'">← Retour à l'accueil</button>
+  </div>
+</div>
+
+<script src="reservation/reserv.js"></script>
+</body>
+</html>
